@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#070d0a">
+  <meta name="description" content="Coilbound — a blocky roguelike snake. Eat. Grow. Arm yourself. Endless waves, 23 enemy variants and four bosses.">
+  <title>Coilbound — Roguelike Snake</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" id="brand-mark" aria-hidden="true"></div>
+        <div class="brand-text">
+          <h1>COILBOUND</h1>
+          <p>ROGUELIKE SNAKE</p>
+        </div>
+      </div>
+      <div class="top-stats" aria-label="Run summary">
+        <div class="stat-chip"><span class="chip-label">WAVE</span><strong id="top-wave">—</strong></div>
+        <div class="stat-chip"><span class="chip-label">SCORE</span><strong id="top-score">0</strong></div>
+        <div class="stat-chip best-chip"><span class="chip-label">BEST</span><strong id="top-best">—</strong></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-mute" type="button" aria-label="Toggle sound" title="Toggle sound (M)"></button>
+        <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause game" title="Pause (Esc)"></button>
+      </div>
+    </header>
+
+    <main class="game-shell">
+      <aside class="panel hud-left" id="hud-left" aria-label="Snake status">
+        <section class="hud-card hp-card">
+          <div class="card-head"><span class="card-kicker">VITALITY</span><span class="mini-tag" id="hp-state">STABLE</span></div>
+          <div class="hp-row">
+            <span class="hp-heart" id="hp-heart" aria-hidden="true"></span>
+            <div class="hp-numbers"><strong id="hp-value">100</strong><span id="hp-max">/ 100</span></div>
+          </div>
+          <div class="bar hp-track"><div class="bar-fill hp-fill" id="hp-fill"></div><div class="bar-segments" aria-hidden="true"></div></div>
+          <div class="micro-row"><span>Apple <b class="good">+20 HP</b></span><span>Wall slam <b class="bad">−25 HP</b></span></div>
+        </section>
+
+        <section class="hud-card growth-card">
+          <div class="card-head"><span class="card-kicker">LENGTH</span><span class="pick-badge" id="pick-badge">0 PICKS</span></div>
+          <div class="length-row"><strong id="len-value">6</strong><span class="len-unit">segments</span><span class="len-gain" id="len-gain">+0</span></div>
+          <div class="bar growth-track"><div class="bar-fill growth-fill" id="growth-fill"></div></div>
+          <div class="growth-label"><span>Next weapon pick at length</span><b id="growth-next">8</b></div>
+          <p class="hint-line">Every <b>+25%</b> length, choose 1 of 3 weapons. Pick the same weapon again to upgrade it.</p>
+        </section>
+
+        <section class="mini-stats" aria-label="Run statistics">
+          <div><span>KILLS</span><b id="stat-kills">0</b></div>
+          <div><span>APPLES</span><b id="stat-apples">0</b></div>
+          <div><span>WALL SLAMS</span><b id="stat-walls">0</b></div>
+        </section>
+
+        <section class="hud-card tip-card">
+          <div class="card-head"><span class="card-kicker">HOW TO DEVOUR</span></div>
+          <ul class="tip-list">
+            <li><i class="dot prey"></i><span><b>Smaller foes</b> can be swallowed alive for extra growth.</span></li>
+            <li><i class="dot corpse"></i><span><b>Carcasses</b> are always edible, even from bigger enemies.</span></li>
+            <li><i class="dot big"></i><span><b>Bigger foes</b> must be killed with weapons — and they hurt.</span></li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="stage" id="stage" aria-label="Game arena">
+        <canvas id="game" width="960" height="600" tabindex="-1">Your browser does not support the canvas element.</canvas>
+        <div id="vignette" aria-hidden="true"></div>
+        <div id="boss-bar" class="boss-bar hidden" aria-live="polite">
+          <div class="boss-meta"><span class="boss-title" id="boss-title">BOSS</span><span class="boss-name" id="boss-name">—</span></div>
+          <div class="boss-track"><div class="boss-fill" id="boss-fill"></div></div>
+        </div>
+        <div id="banner" class="banner" aria-live="polite"></div>
+        <div id="overlay" class="overlay"></div>
+      </section>
+
+      <aside class="panel hud-right" id="hud-right" aria-label="Arsenal and wave intel">
+        <section class="hud-card arsenal-card">
+          <div class="card-head"><span class="card-kicker">ARSENAL</span><span class="pick-badge" id="arsenal-count">0 / 6</span></div>
+          <div id="arsenal-list" class="arsenal-list"></div>
+        </section>
+
+        <section class="hud-card intel-card">
+          <div class="card-head"><span class="card-kicker">WAVE INTEL</span><span class="pick-badge danger" id="foes-badge">0 FOES</span></div>
+          <div class="intel-row">
+            <span class="intel-label">NEXT VARIANT</span>
+            <div class="intel-value" id="intel-variant">—</div>
+          </div>
+          <div class="intel-row">
+            <span class="intel-label">NEXT BOSS</span>
+            <div class="intel-value" id="intel-boss">—</div>
+          </div>
+          <div class="bar intel-track"><div class="bar-fill intel-fill" id="intel-fill"></div></div>
+          <div class="intel-foot"><span id="intel-unlocked">0 / 23 variants</span><span id="intel-boss-in">Boss in 24 waves</span></div>
+        </section>
+
+        <section class="hud-card roster-card">
+          <div class="card-head"><span class="card-kicker">BESTIARY</span><span class="pick-badge" id="roster-count">3 SPECIES</span></div>
+          <p class="hint-line" id="roster-latest">Moss Mites, Grass Vipers and Dust Skinks roam the first waves.</p>
+          <p class="hint-line dim">A new variant joins every 5 waves until wave 100. Bosses arrive at waves 25, 50, 75 and 100 — then every 25 forever.</p>
+        </section>
+      </aside>
+    </main>
+
+    <div class="controls-bar" id="controls-bar">
+      <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> slither</span>
+      <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> choose</span>
+      <span><kbd>Esc</kbd> / <kbd>P</kbd> pause</span>
+      <span><kbd>M</kbd> mute</span>
+    </div>
+
+    <div class="touch-controls" id="touch-controls" aria-label="Touch controls">
+      <div class="dpad" role="group" aria-label="Direction pad">
+        <button class="dpad-btn up" type="button" data-dir="up" aria-label="Turn up">▲</button>
+        <button class="dpad-btn left" type="button" data-dir="left" aria-label="Turn left">◀</button>
+        <div class="dpad-core" aria-hidden="true"></div>
+        <button class="dpad-btn right" type="button" data-dir="right" aria-label="Turn right">▶</button>
+        <button class="dpad-btn down" type="button" data-dir="down" aria-label="Turn down">▼</button>
+      </div>
+      <div class="touch-side">
+        <button class="touch-pill" type="button" id="btn-mobile-pause">PAUSE</button>
+        <span class="touch-hint">Tap or swipe the arena to steer</span>
+      </div>
+    </div>
+  </div>
+
+  <noscript><div class="noscript">Coilbound needs JavaScript enabled to run.</div></noscript>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
